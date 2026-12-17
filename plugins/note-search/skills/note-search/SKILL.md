@@ -1,6 +1,6 @@
 ---
 name: note-search
-description: "Find the note that answers a question in a folder of Markdown notes, by meaning rather than keywords, using a local embedding model run by Ollama. Use when the user asks where something is written down, what their notes say about a topic, or to look something up in their notes, vault or wiki folder, even if they do not say search."
+description: "Find the note that answers a question in a folder of Markdown notes, by meaning rather than keywords, using a local embedding model run by Ollama. Use it first, before grep or opening files, whenever the answer may be in the user's notes: where something is written down, or what they decided, agreed, planned or recorded, even if they do not mention notes or say search."
 ---
 
 # Note search
