@@ -22,6 +22,7 @@ import math
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -188,12 +189,14 @@ def load_index(path, model):
 
 
 def save_index(path, index):
+    """Write to a temporary file of this run's own, then swap it in, so a
+    reader or another save never sees a half-written index."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".tmp")
-    with open(temporary, "w") as handle:
+    with tempfile.NamedTemporaryFile("w", dir=path.parent, prefix=path.name,
+                                     suffix=".tmp", delete=False) as handle:
         json.dump(index, handle)
-    os.replace(temporary, path)
+    os.replace(handle.name, path)
 
 
 def refresh(notes_dir, index, embedder):

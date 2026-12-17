@@ -2,6 +2,7 @@ import hashlib
 import importlib.util
 import json
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -111,6 +112,45 @@ class IndexTests(unittest.TestCase):
         code = ns.main(["search", str(self.notes), "seat", "--host",
                         "http://127.0.0.1:9", "--index", str(self.index_path)])
         self.assertEqual(code, 1)
+
+
+class ConcurrentRunTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.notes = Path(self.tmp.name) / "notes"
+        self.notes.mkdir()
+        (self.notes / "seats.md").write_text("# Seats\naisle seat on a short flight")
+        (self.notes / "money.md").write_text("# Budget\nmonthly budget and taxes")
+        self.index_path = Path(self.tmp.name) / "index.json"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_saves_at_the_same_time_leave_a_whole_index(self):
+        index = {"settings": ns.settings("fake"),
+                 "notes": {f"note{number}.md": {"sha256": "x" * 64, "chunks": [
+                     {"heading": "", "text": "t" * 300, "vector": "v" * 4000}]}
+                     for number in range(500)}}
+        barrier = threading.Barrier(4)
+        errors = []
+
+        def save():
+            barrier.wait()
+            try:
+                ns.save_index(self.index_path, index)
+            except OSError as error:
+                errors.append(error)
+
+        threads = [threading.Thread(target=save) for _ in range(4)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(errors, [])
+        self.assertEqual(json.loads(self.index_path.read_text()), index)
+        leftovers = [path.name for path in self.index_path.parent.iterdir()
+                     if path.name not in {"notes", "index.json", "index.json.lock"}]
+        self.assertEqual(leftovers, [])
 
 
 if __name__ == "__main__":
