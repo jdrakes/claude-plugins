@@ -3,6 +3,7 @@ import importlib.util
 import json
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -114,6 +115,19 @@ class IndexTests(unittest.TestCase):
         self.assertEqual(code, 1)
 
 
+class BlockingEmbedder(FakeEmbedder):
+    """Waits for a signal before it embeds, to hold a run mid-update."""
+    def __init__(self, started, release):
+        super().__init__()
+        self.started = started
+        self.release = release
+
+    def embed(self, texts):
+        self.started.set()
+        self.release.wait(5)
+        return super().embed(texts)
+
+
 class ConcurrentRunTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -151,6 +165,28 @@ class ConcurrentRunTests(unittest.TestCase):
         leftovers = [path.name for path in self.index_path.parent.iterdir()
                      if path.name not in {"notes", "index.json", "index.json.lock"}]
         self.assertEqual(leftovers, [])
+
+    def test_second_run_waits_and_embeds_nothing(self):
+        started, release = threading.Event(), threading.Event()
+        first_embedder = BlockingEmbedder(started, release)
+        second_embedder = FakeEmbedder()
+        second_result = {}
+
+        first = threading.Thread(target=ns.update, args=(
+            self.notes, self.index_path, first_embedder))
+        second = threading.Thread(target=lambda: second_result.update(zip(
+            ("index", "state", "counts"),
+            ns.update(self.notes, self.index_path, second_embedder))))
+        first.start()
+        self.assertTrue(started.wait(5))
+        second.start()
+        time.sleep(0.3)
+        release.set()
+        first.join(5)
+        second.join(5)
+        self.assertEqual(second_embedder.embedded, [])
+        self.assertEqual(second_result["state"], "loaded")
+        self.assertEqual(second_result["counts"]["unchanged"], 2)
 
 
 if __name__ == "__main__":
