@@ -1,0 +1,14 @@
+{
+  "name": "note-search",
+  "description": "Search a folder of Markdown notes by meaning with a local embedding model run by Ollama: one index per folder, updated before every search by re-embedding only the notes whose hash changed.",
+  "version": "0.1.0",
+  "author": {
+    "name": "James Drakes"
+  },
+  "keywords": [
+    "notes",
+    "search",
+    "embeddings",
+    "ollama"
+  ]
+}

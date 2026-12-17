@@ -1,11 +1,13 @@
 # claude-plugins
 
-A marketplace of six plugins: `plan-build`, an agent workflow for
+A marketplace of seven plugins: `plan-build`, an agent workflow for
 planning and building software changes, `resume-kit`, an opinionated
 resume toolkit, `purchase-research`, a method for researching a purchase
 and logging each decision, `design-review`, design judgment for an
 existing UI, `schedule-rules`, calendar judgment from a rules file you
-write, and `cold-reader`, a cold read of your own writing.
+write, `cold-reader`, a cold read of your own writing, and
+`note-search`, search of a folder of Markdown notes by meaning with a
+local embedding model.
 
 ## Install
 
@@ -17,6 +19,7 @@ write, and `cold-reader`, a cold read of your own writing.
 /plugin install design-review@jdrakes
 /plugin install schedule-rules@jdrakes
 /plugin install cold-reader@jdrakes
+/plugin install note-search@jdrakes
 ```
 
 The old `jdrakes/claude-plan-build` URL still resolves, through GitHub's
@@ -604,3 +607,37 @@ your project's `CLAUDE.md`, in that order. To fix them once, write a small
 skill whose body names them and invokes `cold-reader:cold-reader`. A
 direct dispatch of the agent reads only what its dispatch names, so a
 wrapper skill covers the skill, not the agent.
+
+## note-search
+
+Search a folder of Markdown notes by meaning, not keywords, with a local
+embedding model run by Ollama. Nothing leaves the machine.
+
+### How it works
+
+1. **One index per folder.** It lives in `~/.cache/note-search/` (or
+   `NOTE_SEARCH_CACHE`), never inside the notes.
+2. **The index updates itself before every search.** Each note's SHA-256
+   is compared with the stored one; only added or changed notes are
+   re-embedded, and deleted notes are dropped. An unchanged folder costs
+   one pass of hashing.
+3. **Notes are split at headings** into chunks of 400 to 2000
+   characters. A note scores as its best chunk.
+4. **A change of model or chunk settings rebuilds the index** on the
+   next search.
+
+### What it needs
+
+- Ollama running, with `qwen3-embedding:8b` pulled. Another model can be
+  named with `--model` or `NOTE_SEARCH_MODEL`.
+- Python 3.9 or later. The script uses only the standard library.
+
+The first build of a large folder takes minutes; after that a search
+takes about a second.
+
+```
+python3 plugins/note-search/skills/note-search/scripts/note_search.py search <notes-dir> "<question>"
+```
+
+`index` builds or updates without searching; `status` reports the
+index file, how many notes it holds and how many are in the folder.
