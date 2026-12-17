@@ -16,12 +16,14 @@ Standard library only. Python 3.9 or later.
 import argparse
 import array
 import base64
+import fcntl
 import hashlib
 import json
 import math
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -188,12 +190,14 @@ def load_index(path, model):
 
 
 def save_index(path, index):
+    """Write to a temporary file of this run's own, then swap it in, so a
+    reader or another save never sees a half-written index."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".tmp")
-    with open(temporary, "w") as handle:
+    with tempfile.NamedTemporaryFile("w", dir=path.parent, prefix=path.name,
+                                     suffix=".tmp", delete=False) as handle:
         json.dump(index, handle)
-    os.replace(temporary, path)
+    os.replace(handle.name, path)
 
 
 def refresh(notes_dir, index, embedder):
@@ -230,10 +234,16 @@ def refresh(notes_dir, index, embedder):
 
 
 def update(notes_dir, index_path, embedder):
-    index, state = load_index(index_path, embedder.model)
-    counts = refresh(notes_dir, index, embedder)
-    if state != "loaded" or counts["added"] or counts["changed"] or counts["removed"]:
-        save_index(index_path, index)
+    """Load, refresh and save under a lock on the index, so a second run
+    waits for the first and then finds its work already done."""
+    lock_path = Path(str(index_path) + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(lock_path, "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        index, state = load_index(index_path, embedder.model)
+        counts = refresh(notes_dir, index, embedder)
+        if state != "loaded" or counts["added"] or counts["changed"] or counts["removed"]:
+            save_index(index_path, index)
     return index, state, counts
 
 
