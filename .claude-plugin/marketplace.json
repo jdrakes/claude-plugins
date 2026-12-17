@@ -2,49 +2,73 @@
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "jdrakes",
   "description": "James Drakes' Claude Code plugins.",
-  "owner": { "name": "James Drakes", "email": "james@jamesdrakes.com" },
+  "owner": {
+    "name": "James Drakes",
+    "email": "james@jamesdrakes.com"
+  },
   "plugins": [
     {
       "name": "plan-build",
       "description": "An opinionated agent workflow for planning and building software changes: one approved plan, one fresh subagent per task, the project's tests as the gate, one review at the end of the branch.",
-      "author": { "name": "James Drakes" },
+      "author": {
+        "name": "James Drakes"
+      },
       "category": "workflow",
       "source": "./plugins/plan-build"
     },
     {
       "name": "resume-kit",
       "description": "An opinionated resume and cover letter toolkit: a Typst renderer with its geometry documented, an interview skill that records facts before any bullet is written, cold-reader agents for the resume and the letter, and a snapshot test that catches layout regressions.",
-      "author": { "name": "James Drakes" },
+      "author": {
+        "name": "James Drakes"
+      },
       "category": "productivity",
       "source": "./plugins/resume-kit"
     },
     {
       "name": "purchase-research",
       "description": "A repeatable method for researching and deciding on purchases: name the real constraint first, compare on 1- and 3-year cost, and log each decision to one file whose frontmatter says its status.",
-      "author": { "name": "James Drakes" },
+      "author": {
+        "name": "James Drakes"
+      },
       "category": "productivity",
       "source": "./plugins/purchase-research"
     },
     {
       "name": "design-review",
       "description": "Design judgment for an existing UI: a skill and an agent that review or change a screen against the project's own tokens, universal practice (WCAG AA contrast on the real colour pair, hierarchy, spacing, restraint) and a taste file that is weighed, never enforced.",
-      "author": { "name": "James Drakes" },
+      "author": {
+        "name": "James Drakes"
+      },
       "category": "productivity",
       "source": "./plugins/design-review"
     },
     {
       "name": "schedule-rules",
       "description": "Calendar judgment from a rules file you write: read the live calendar before any change, propose specific interview windows from open time, apply contingencies written down ahead of time, and review each month's drift against your rules and, optionally, your goals.",
-      "author": { "name": "James Drakes" },
+      "author": {
+        "name": "James Drakes"
+      },
       "category": "productivity",
       "source": "./plugins/schedule-rules"
     },
     {
       "name": "cold-reader",
       "description": "A cold reader for your own writing: a skill and a read-only agent that read one chapter, one piece or a whole book against only the files you name, and report ranked findings under hard ceilings, verdict first, never a suggested sentence.",
-      "author": { "name": "James Drakes" },
+      "author": {
+        "name": "James Drakes"
+      },
       "category": "productivity",
       "source": "./plugins/cold-reader"
+    },
+    {
+      "name": "note-search",
+      "description": "Search a folder of Markdown notes by meaning with a local embedding model run by Ollama: one index per folder, updated before every search by re-embedding only the notes whose hash changed.",
+      "author": {
+        "name": "James Drakes"
+      },
+      "category": "productivity",
+      "source": "./plugins/note-search"
     }
   ]
 }
