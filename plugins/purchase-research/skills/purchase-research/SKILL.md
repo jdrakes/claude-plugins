@@ -44,6 +44,7 @@ choose one silently. Below, `<log>` is that directory.
 
 ```markdown
 ---
+description: <one line saying what this page covers>
 decided: YYYY-MM-DD      # when the pick was made
 bought: YYYY-MM-DD       # when it was bought
 reassess: YYYY-MM-DD     # the next replacement or maintenance point
